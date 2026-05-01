@@ -17,11 +17,7 @@
 | Flash                    | 16 MB, factory P4 image header 기준                |
 | PSRAM                    | 32 MB, board label/spec 기준                       |
 
-근거:
-
-- Product specification PDF: `references/2-Specification/JC4880P443C_I_W Specifications-EN-V1.0.pdf`
-- Burn instruction: `references/8-Burn operation/烧录说明：Burning instructions.txt`
-- Factory bin analysis and flash logs: `references/8-Burn operation/Burn files/*`, `references/8-Burn operation/flash_download_tool_3.9.9/.../logs/*.txt`
+이 표는 펌웨어 개발 기준값입니다.
 
 ## SoC 구조
 
@@ -56,7 +52,7 @@ Espressif 공식 문서 기준 ESP32-P4는 GPIO0-GPIO54의 55개 GPIO를 가지�
 
 사양서 기준 보드 입력은 5 V이고, 약 320 mA 소비로 표시됩니다. 굽기 지침에는 개발 보드 전류 600 mA 이상을 보장하라고 되어 있으므로, 펌웨어 개발과 카메라/LCD 동시 동작 테스트에는 5 V 1 A 이상 여유 전원을 권장합니다.
 
-회로도에는 다음 전원 계통이 보입니다.
+전원 계통은 다음처럼 설계하면 됩니다.
 
 | 전원/신호                   | 용도                                                                |
 | --------------------------- | ------------------------------------------------------------------- |

@@ -68,9 +68,7 @@ Stream control in driver:
 
 ## ESP-IDF Sensor Driver
 
-Driver path:
-
-`references/1-Demo/idf_examples/components/espressif__esp_cam_sensor/sensors/ov02c10`
+The OV02C10 driver supports the following useful modes for this board:
 
 지원 format table:
 
@@ -80,7 +78,25 @@ Driver path:
 |     1 | RAW10  | 1920 x 1080 |    1 |  30 | 24 MHz |
 |     2 | RAW10  | 1920 x 1080 |    2 |  30 | 24 MHz |
 
-`video_lcd_display/sdkconfig.defaults`는 2-lane 1920x1080을 켜지만, 실제 `video_lcd_display/sdkconfig`는 1-lane 1920x1080을 선택합니다. `esp_brookesia_phone/sdkconfig`는 1-lane 1288x728을 선택합니다. 처음부터 개발할 때는 `sdkconfig.defaults`보다 실제 빌드 대상 `sdkconfig`를 반드시 확인해야 합니다.
+Recommended first boot mode is 1-lane 1288x728 RAW10. After PID read and frame capture are stable, move to 1-lane 1920x1080 or 2-lane 1920x1080. The FPC routes two data lanes, but firmware must still select the same lane count as the sensor register table.
+
+Useful camera `sdkconfig.defaults` fragment:
+
+```ini
+CONFIG_IDF_TARGET="esp32p4"
+CONFIG_EXAMPLE_MIPI_CSI_SCCB_I2C_SCL_PIN=8
+CONFIG_EXAMPLE_MIPI_CSI_SCCB_I2C_SDA_PIN=7
+CONFIG_EXAMPLE_MIPI_CSI_SCCB_I2C_FREQ=100000
+CONFIG_EXAMPLE_MIPI_CSI_CAM_SENSOR_RESET_PIN=-1
+CONFIG_EXAMPLE_MIPI_CSI_CAM_SENSOR_PWDN_PIN=-1
+CONFIG_CAMERA_OV02C10=y
+CONFIG_CAMERA_OV02C10_MIPI_RAW10_1288x728_30FPS=y
+CONFIG_SPIRAM=y
+CONFIG_SPIRAM_SPEED_200M=y
+CONFIG_ESP_VIDEO_ENABLE_MIPI_CSI_VIDEO_DEVICE=y
+CONFIG_ESP_VIDEO_ENABLE_ISP_PIPELINE_CONTROLLER=y
+CONFIG_IDF_EXPERIMENTAL_FEATURES=y
+```
 
 ## ESP-IDF Video Pipeline
 

@@ -13,9 +13,9 @@
 | Host-side components | ESP32-P4 project | `esp_wifi_remote`, `esp_hosted`                    |
 | C6 firmware images   | ESP32-C6         | `network_adapter` factory images in burn files     |
 
-Observed component references:
+Required host-side components:
 
-| Source                                       | Components                                          |
+| Project area                                 | Components                                          |
 | -------------------------------------------- | --------------------------------------------------- |
 | `esp_brookesia_phone/main/idf_component.yml` | `espressif/esp_wifi_remote`, `espressif/esp_hosted` |
 | `xiaozhi-esp32/main/idf_component.yml`       | `espressif/esp_wifi_remote` for `esp32p4`           |
@@ -54,10 +54,10 @@ These nets are the likely recovery/debug path for ESP32-C6 firmware. Before desi
 5. Run a minimal Wi-Fi scan or station connect test.
 6. Add a recovery mode that can leave C6 firmware untouched if host-side networking fails.
 
-## Open Verification Items
+## Board-Specific Limits
 
-| Item                                 | Why it matters                                                                         |
-| ------------------------------------ | -------------------------------------------------------------------------------------- |
-| Actual P4-C6 transport on this board | Manual allows SDIO/SPI/UART generally; board-specific source/config must choose one    |
-| C6 flashing offset/procedure         | Burn logs inspected so far prove P4 factory burn, not full C6 recovery flow            |
-| Bluetooth exposure                   | Materials emphasize wireless SoC, but app examples focus on Wi-Fi/network adapter path |
+| Item | Practical rule |
+|---|---|
+| Actual P4-C6 transport | Pick the transport through `esp_hosted`/`esp_wifi_remote` sdkconfig and keep it documented in the app repo. The public board materials describe SDIO/SPI/UART generally, so do not hardcode a different transport in multiple places. |
+| C6 flashing offset/procedure | Treat C6 as a separate target with its own factory image. Do not bundle C6 flashing into P4 update until the recovery procedure is proven on the board. |
+| Bluetooth exposure | Design first milestone around Wi-Fi station/scan. Add Bluetooth only after the C6 network adapter firmware and host component support path are confirmed. |

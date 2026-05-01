@@ -2,7 +2,7 @@
 
 ## Burn Operation Summary
 
-Factory burn 자료는 ESP32-P4 Flash Download Tool 기준입니다.
+Factory burn은 ESP32-P4 Flash Download Tool 기준입니다.
 
 | 항목                   | 값                                    |
 | ---------------------- | ------------------------------------- |
@@ -110,6 +110,14 @@ For separate IDF artifacts on P4:
 | app             | `0x10000` or `0x20000`, depending partition table |
 
 Do not mix partition offsets from different factory versions.
+
+Factory restore with esptool-style command:
+
+```bash
+esptool.py --chip esp32p4 -p /dev/cu.usbmodemXXXX -b 115200 write_flash 0x0 P4-JC4880P443-V1.8.bin
+```
+
+Use the vendor Flash Download Tool or an equivalent merged-bin write at `0x0`. For normal development builds, use `idf.py flash` so bootloader, partition table, and app offsets follow the active partition table.
 
 ## Flashing Checklist
 

@@ -38,12 +38,47 @@ Arduino와 IDF의 JC4880P443 경로에서 공통적으로 쓰는 timing:
 | vsync front porch        |                  166 |
 | DMA2D                    |              enabled |
 
-주요 근거:
+Refresh rate estimate with this timing is about 48.4 Hz:
 
-- Arduino ST7701 macro: `references/1-Demo/arduino_examples/lvgl_demo_v8/src/lcd/esp_lcd_st7701.h`
-- Arduino driver init: `references/1-Demo/arduino_examples/lvgl_demo_v8/src/lcd/st7701_lcd.cpp`
-- IDF common BSP: `references/1-Demo/idf_examples/ESP-IDF/common_components/espressif__esp32_p4_function_ev_board/esp32_p4_function_ev_board.c`
-- xiaozhi board port: `references/1-Demo/idf_examples/ESP-IDF/xiaozhi-esp32/main/boards/guition-jc4880p443/jc4880p443.cc`
+```text
+34,000,000 / (480 + 12 + 42 + 42) / (800 + 2 + 8 + 166) = 48.4 Hz
+```
+
+Equivalent ESP-IDF config shape:
+
+```c
+esp_lcd_dsi_bus_config_t dsi_bus_config = {
+    .bus_id = 0,
+    .num_data_lanes = 2,
+    .phy_clk_src = MIPI_DSI_PHY_CLK_SRC_DEFAULT,
+    .lane_bit_rate_mbps = 500,
+};
+
+esp_lcd_dbi_io_config_t dbi_config = {
+    .virtual_channel = 0,
+    .lcd_cmd_bits = 8,
+    .lcd_param_bits = 8,
+};
+
+esp_lcd_dpi_panel_config_t dpi_config = {
+    .dpi_clk_src = MIPI_DSI_DPI_CLK_SRC_DEFAULT,
+    .dpi_clock_freq_mhz = 34,
+    .virtual_channel = 0,
+    .pixel_format = LCD_COLOR_PIXEL_FORMAT_RGB565,
+    .num_fbs = 1,
+    .video_timing = {
+        .h_size = 480,
+        .v_size = 800,
+        .hsync_pulse_width = 12,
+        .hsync_back_porch = 42,
+        .hsync_front_porch = 42,
+        .vsync_pulse_width = 2,
+        .vsync_back_porch = 8,
+        .vsync_front_porch = 166,
+    },
+    .flags.use_dma2d = true,
+};
+```
 
 ## ST7701 Init Flow
 
@@ -60,7 +95,7 @@ Arduino와 IDF의 JC4880P443 경로에서 공통적으로 쓰는 timing:
 9. `esp_lcd_panel_init()`
 10. Backlight on
 
-Arduino `st7701_lcd.cpp`와 xiaozhi `jc4880p443.cc`가 이 흐름을 따릅니다.
+Working board firmware paths follow this flow.
 
 ## ST7701 Init Commands
 
@@ -73,7 +108,51 @@ Arduino `st7701_lcd.cpp`와 xiaozhi `jc4880p443.cc`가 이 흐름을 따릅니�
 | `0x11`  | Sleep Out  | 120 ms |
 | `0x29`  | Display On |  20 ms |
 
-보드별 custom sequence는 `references/1-Demo/idf_examples/ESP-IDF/xiaozhi-esp32/main/boards/guition-jc4880p443/jc4880p443.cc`와 `references/1-Demo/idf_examples/ESP-IDF/video_lcd_display/main/app_lcd.c`에 있습니다.
+보드용 ST7701 init command table:
+
+| Cmd | Data | Delay ms |
+|---:|---|---:|
+| `0xFF` | `77 01 00 00 13` | 0 |
+| `0xEF` | `08` | 0 |
+| `0xFF` | `77 01 00 00 10` | 0 |
+| `0xC0` | `63 00` | 0 |
+| `0xC1` | `0D 02` | 0 |
+| `0xC2` | `10 08` | 0 |
+| `0xCC` | `10` | 0 |
+| `0xB0` | `80 09 53 0C D0 07 0C 09 09 28 06 D4 13 69 2B 71` | 0 |
+| `0xB1` | `80 94 5A 10 D3 06 0A 08 08 25 03 D3 12 66 6A 0D` | 0 |
+| `0xFF` | `77 01 00 00 11` | 0 |
+| `0xB0` | `5D` | 0 |
+| `0xB1` | `58` | 0 |
+| `0xB2` | `87` | 0 |
+| `0xB3` | `80` | 0 |
+| `0xB5` | `4E` | 0 |
+| `0xB7` | `85` | 0 |
+| `0xB8` | `21` | 0 |
+| `0xB9` | `10 1F` | 0 |
+| `0xBB` | `03` | 0 |
+| `0xBC` | `00` | 0 |
+| `0xC1` | `78` | 0 |
+| `0xC2` | `78` | 0 |
+| `0xD0` | `88` | 0 |
+| `0xE0` | `00 3A 02` | 0 |
+| `0xE1` | `04 A0 00 A0 05 A0 00 A0 00 40 40` | 0 |
+| `0xE2` | `30 00 40 40 32 A0 00 A0 00 A0 00 A0 00` | 0 |
+| `0xE3` | `00 00 33 33` | 0 |
+| `0xE4` | `44 44` | 0 |
+| `0xE5` | `09 2E A0 A0 0B 30 A0 A0 05 2A A0 A0 07 2C A0 A0` | 0 |
+| `0xE6` | `00 00 33 33` | 0 |
+| `0xE7` | `44 44` | 0 |
+| `0xE8` | `08 2D A0 A0 0A 2F A0 A0 04 29 A0 A0 06 2B A0 A0` | 0 |
+| `0xEB` | `00 00 4E 4E 00 00 00` | 0 |
+| `0xEC` | `08 01` | 0 |
+| `0xED` | `B0 2B 98 A4 56 7F FF FF FF FF F7 65 4A 89 B2 0B` | 0 |
+| `0xEF` | `08 08 08 45 3F 54` | 0 |
+| `0xFF` | `77 01 00 00 00` | 0 |
+| `0x11` | `00` | 120 |
+| `0x29` | `00` | 20 |
+
+Do not enable the commented `0x3A 0x66` path unless you intentionally switch the panel path to 18-bit color; the working board paths use RGB565 through the DPI path.
 
 ## LVGL v8 Strategy
 
@@ -137,6 +216,26 @@ IDF xiaozhi port touch flags:
 | `swap_xy`  | 0                            |
 | `mirror_x` | 0 or 1 depending config path |
 | `mirror_y` | 1 in JC4880P443 path         |
+
+Recommended explicit GT911 config for this board:
+
+```c
+esp_lcd_touch_config_t tp_cfg = {
+    .x_max = 480,
+    .y_max = 800,
+    .rst_gpio_num = GPIO_NUM_22,
+    .int_gpio_num = GPIO_NUM_21,
+    .levels = {
+        .reset = 0,
+        .interrupt = 0,
+    },
+    .flags = {
+        .swap_xy = 0,
+        .mirror_x = 0,
+        .mirror_y = 1,
+    },
+};
+```
 
 Bring-up check:
 

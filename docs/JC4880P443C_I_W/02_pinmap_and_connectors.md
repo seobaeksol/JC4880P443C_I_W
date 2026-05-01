@@ -1,10 +1,10 @@
 # Pinmap And Connectors
 
-이 문서의 핀맵은 회로도 이미지, Arduino 예제, ESP-IDF BSP, xiaozhi board port를 대조한 값입니다.
+이 문서는 `JC4880P443C_I_W` 보드의 펌웨어 기준 핀맵과 커넥터 배선을 정리합니다.
 
 ## Canonical Pin Table
 
-| 기능                        | 신호               | GPIO / 값 | 근거                                            |
+| 기능                        | 신호               | GPIO / 값 | 개발 기준                                      |
 | --------------------------- | ------------------ | --------: | ----------------------------------------------- |
 | Shared I2C                  | SDA                |     GPIO7 | Arduino pins, BSP, xiaozhi                      |
 | Shared I2C                  | SCL                |     GPIO8 | Arduino pins, BSP, xiaozhi                      |
@@ -50,7 +50,7 @@ ESP-IDF BSP는 `bsp_i2c_init()`에서 이 bus handle을 만들고 touch/codec에
 
 ## LCD / Touch Connector
 
-`references/5-Schematic/2_LCD&CSI.png` 기준 LCD FPC에는 다음 신호가 보입니다.
+LCD FPC에는 다음 신호가 배선되어 있습니다.
 
 | 종류      | 신호                                                     |
 | --------- | -------------------------------------------------------- |
@@ -64,7 +64,7 @@ ESP-IDF BSP는 `bsp_i2c_init()`에서 이 bus handle을 만들고 touch/codec에
 
 ## CSI Camera Connector
 
-`references/5-Schematic/2_LCD&CSI.png` 기준 CSI FPC에는 다음 신호가 보입니다.
+CSI FPC에는 다음 신호가 배선되어 있습니다.
 
 | 종류      | 신호                                                  |
 | --------- | ----------------------------------------------------- |
@@ -75,11 +75,11 @@ ESP-IDF BSP는 `bsp_i2c_init()`에서 이 bus handle을 만들고 touch/codec에
 
 `CSI_IO0`은 회로도에서 10 k pull-up이 보입니다. ESP-IDF video examples는 reset/pwdn을 `-1`로 설정하므로, 현재 예제는 카메라 reset/powerdown GPIO를 직접 제어하지 않습니다.
 
-주의: `CSI_IO0/CSI_IO1`이 ESP32-P4 GPIO 몇 번으로 연결되는지는 이 회로도 이미지에서 직접 확인되지 않았습니다. reset/pwdn 제어를 추가할 때는 FPC pin과 SoC net을 실측으로 확인해야 합니다.
+주의: `CSI_IO0/CSI_IO1`은 firmware에서 바로 쓸 수 있는 확정 GPIO로 취급하지 않습니다. 현재 개발 기준은 camera reset/pwdn GPIO를 `-1`로 두고, sensor power-up은 전원 안정화와 XCLK/SCCB 순서로 처리하는 것입니다.
 
 ## JP1 Expansion Header
 
-`references/5-Schematic/4_USB&IO.png`의 `Expand IO` 블록에서 읽은 2 x 13 header입니다. 이미지상 라벨이 없는 핀은 blank로 둡니다.
+JP1은 2 x 13 expansion header입니다. 라벨이 없는 핀은 blank로 둡니다.
 
 | Pin | Net          | Pin | Net          |
 | --: | ------------ | --: | ------------ |
@@ -105,7 +105,7 @@ ESP-IDF BSP는 `bsp_i2c_init()`에서 이 bus handle을 만들고 touch/codec에
 
 ## CN3 I2C Expansion
 
-회로도 `6_CODEC&TFCARD.png`에는 I2C 확장 커넥터 CN3가 있습니다.
+CN3는 I2C 확장 커넥터입니다.
 
 | Pin | Net          |
 | --: | ------------ |
@@ -136,7 +136,7 @@ ESP-IDF BSP는 `bsp_i2c_init()`에서 이 bus handle을 만들고 touch/codec에
 | Full Speed USB | `USB1P1_P`, `USB1P1_N`   |
 | High speed USB | `ESP_USB_P`, `ESP_USB_N` |
 
-Burn operation 자료는 P4 굽기 시 `USB2` 포트를 선택하라고 적습니다. Flash Download Tool 스크린샷은 `LoadMode USB`, chip type `ESP32-P4`입니다.
+P4 factory burn은 `USB2` 포트, `LoadMode USB`, chip type `ESP32-P4` 기준으로 진행합니다.
 
 ## RS485
 
@@ -159,7 +159,7 @@ RS485 블록은 `MAX485`와 `74LVC1G132` 회로가 있고, 커넥터에는 `A0/B
 
 ## RMII / LAN Nets
 
-회로도에는 다음 RMII 관련 net도 보입니다. 현재 자료에는 Ethernet connector나 PHY bring-up 예제는 없으므로, 펌웨어 1차 목표에서는 reserved로 두는 것이 안전합니다.
+다음 RMII 관련 net은 펌웨어 1차 목표에서 reserved로 두는 것이 안전합니다.
 
 | RMII signal | GPIO/net |
 | ----------- | -------- |

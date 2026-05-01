@@ -11,7 +11,7 @@
 - OV02C10 camera pipeline은 ESP-IDF `esp_video`, V4L2, ISP/PPA 기반입니다.
 - Arduino 예제는 빠른 확인용으로 좋지만 하드코딩과 불일치가 일부 있습니다.
 
-## Arduino Reference
+## Arduino Bring-Up Path
 
 | 예제                  | 목적                            | 주요 버전/설정                   |
 | --------------------- | ------------------------------- | -------------------------------- |
@@ -145,7 +145,7 @@ Wireless-related component versions observed in `xiaozhi-esp32/dependencies.lock
 4. Add recovery path for C6 via exposed UART pins if needed
 5. Treat P4 Wi-Fi APIs as remote/hosted until proven otherwise
 
-## Known Build Issues In References
+## Known Build Issues
 
 | File                                                             | Issue                                                                 |
 | ---------------------------------------------------------------- | --------------------------------------------------------------------- |
